@@ -1,0 +1,8 @@
+{
+  "name": "Roman-Pali-Shan-Pali Converter",
+  "short_name": "Pali Converter",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111111"
+}
