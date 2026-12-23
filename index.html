@@ -786,5 +786,13 @@ updateDirectionLabels();syncCounts();
  paintLabels();readDirection();
 })();
 </script>
+const CACHE_NAME = 'pali-converter-v1';
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
 </body>
 </html>
