@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1f1a">
+<title>Pāli Converter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+ color-scheme:dark;
+ --bg:#07140f;
+ --bg-2:#0a1d17;
+ --panel:#0f2a21;
+ --panel-2:#123428;
+ --line:rgba(206,176,92,.18);
+ --line-strong:rgba(206,176,92,.32);
+ --text:#f4efdd;
+ --muted:#9fb3a5;
+ --gold:#e4c56a;
+ --gold-2:#f6e4a3;
+ --gold-deep:#b08a2c;
+ --accent:#78c5a0;
+ --shadow:0 30px 80px rgba(0,0,0,.55);
+ --radius:18px;
+ --radius-lg:26px;
+ --surface:rgba(15,42,33,.78);
+ --surface-input:rgba(7,25,19,.65);
+ --btn:rgba(255,255,255,.04);
+ --btn-hover:rgba(255,255,255,.08);
+ --particle-rgb:239,205,119;
+ --edge-glow:rgba(228,197,106,.22);
+}
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f6f2e4;
+ --bg-2:#efe8d1;
+ --panel:#ffffff;
+ --panel-2:#fbf6e6;
+ --line:rgba(120,90,20,.18);
+ --line-strong:rgba(120,90,20,.3);
+ --text:#1d2a22;
+ --muted:#5d6f63;
+ --gold:#9a7a1f;
+ --gold-2:#7a5f14;
+ --gold-deep:#6b4f10;
+ --accent:#2e7a56;
+ --shadow:0 24px 60px rgba(60,50,20,.14);
+ --surface:rgba(255,253,246,.92);
+ --surface-input:rgba(248,243,228,.95);
+ --btn:rgba(0,0,0,.04);
+ --btn-hover:rgba(0,0,0,.07);
+ --particle-rgb:150,118,45;
+ --edge-glow:rgba(160,120,30,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+ min-height:100vh;
+ font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+ color:var(--text);
+ background:
+  radial-gradient(1200px 600px at 10% -10%,rgba(120,197,160,.08),transparent 55%),
+  radial-gradient(900px 500px at 100% 20%,rgba(228,197,106,.08),transparent 55%),
+  radial-gradient(800px 500px at 50% 110%,rgba(120,197,160,.06),transparent 55%),
+  linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%);
+ background-attachment:fixed;
+ overflow-x:hidden;
+ transition:background-color .3s,color .3s;
+ line-height:1.55;
+}
+:root[lang="shn"] body,:root[lang="my"] body,
+:root[lang="shn"] button,:root[lang="my"] button,
+:root[lang="shn"] select,:root[lang="my"] select,
+:root[lang="shn"] input,:root[lang="my"] input{
+ font-family:"Noto Sans Myanmar","Inter",system-ui,sans-serif;
+}
+button,textarea,select,input{font:inherit;color:inherit}
+#ambient-particles{position:fixed;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+.shell{position:relative;z-index:1;width:min(1160px,calc(100% - 32px));margin:0 auto;padding:36px 0 40px}
+
+/* Header */
+header{
+ display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px;
+}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{
+ position:relative;display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;
+ border-radius:50%;
+ background:radial-gradient(circle at 30% 30%,rgba(255,235,170,.9),rgba(176,138,44,.75) 55%,rgba(100,75,20,.9) 100%);
+ color:#1e1a0a;font-size:26px;
+ box-shadow:0 0 0 1px var(--line-strong),0 10px 30px var(--edge-glow),inset 0 1px 0 rgba(255,255,255,.6);
+}
+.mark::after{
+ content:"";position:absolute;inset:-6px;border-radius:50%;
+ background:radial-gradient(circle,var(--edge-glow),transparent 70%);
+ z-index:-1;filter:blur(8px);
+}
+.brand-text{min-width:0}
+.eyebrow{
+ color:var(--gold);font-size:.68rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;
+ opacity:.9;
+}
+h1{
+ font-family:"Fraunces",Georgia,serif;
+ font-size:clamp(1.55rem,3.2vw,2.15rem);
+ line-height:1.1;margin:4px 0 0;letter-spacing:-.02em;font-weight:600;
+}
+.head-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+
+/* Buttons */
+button{
+ border:1px solid var(--line);border-radius:12px;background:var(--btn);
+ color:var(--text);padding:10px 14px;font-weight:600;font-size:.88rem;
+ cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+ transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;
+ backdrop-filter:blur(8px);
+}
+button:hover{background:var(--btn-hover);border-color:var(--line-strong);transform:translateY(-1px)}
+button:focus-visible,textarea:focus-visible,select:focus-visible{
+ outline:2px solid var(--gold);outline-offset:3px;
+}
+.icon-btn{width:42px;height:42px;padding:0;justify-content:center}
+.icon-btn svg{width:18px;height:18px}
+
+.language-picker{position:relative;display:flex;align-items:center}
+.language-picker label{
+ position:absolute;left:-9999px;
+}
+#ui-language{
+ appearance:none;-webkit-appearance:none;
+ border:1px solid var(--line);border-radius:12px;background:var(--btn);
+ color:var(--text);padding:10px 34px 10px 14px;font-weight:600;font-size:.85rem;
+ cursor:pointer;min-height:42px;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e4c56a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+ background-repeat:no-repeat;background-position:right 12px center;
+}
+
+/* Main card */
+main{
+ position:relative;
+ border:1px solid var(--line-strong);
+ border-radius:var(--radius-lg);
+ background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--surface) 85%,var(--bg-2)));
+ box-shadow:var(--shadow);
+ overflow:hidden;
+ backdrop-filter:blur(20px);
+}
+main::before{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(135deg,rgba(228,197,106,.08),transparent 40%);
+}
+
+/* Intro */
+.intro{
+ position:relative;padding:28px 32px 24px;
+ display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+ border-bottom:1px solid var(--line);
+}
+.intro-text h2{
+ font-family:"Fraunces",Georgia,serif;
+ margin:0;font-size:1.3rem;font-weight:500;letter-spacing:-.01em;
+}
+.intro-text p{margin:6px 0 0;color:var(--muted);font-size:.92rem;max-width:52ch}
+
+.direction-picker{display:grid;gap:6px;min-width:260px}
+.direction-picker label{
+ color:var(--gold);font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+}
+.direction-picker select{
+ appearance:none;-webkit-appearance:none;width:100%;
+ border:1px solid var(--line-strong);border-radius:12px;
+ background:var(--surface-input);color:var(--text);
+ padding:11px 38px 11px 14px;font-size:.9rem;font-weight:600;cursor:pointer;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e4c56a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+ background-repeat:no-repeat;background-position:right 14px center;
+}
+
+/* Source / Target script pickers (new) */
+.intro .direction-picker{display:none}
+.script-bar{
+ position:relative;display:grid;grid-template-columns:1fr 44px 1fr;gap:18px;align-items:end;
+ padding:24px 28px 0;
+}
+.script-pick{display:grid;gap:6px;min-width:0}
+.script-pick label{
+ color:var(--gold);font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+}
+.script-pick select{
+ appearance:none;-webkit-appearance:none;width:100%;
+ border:1px solid var(--line-strong);border-radius:12px;
+ background:var(--surface-input);color:var(--text);
+ padding:11px 38px 11px 14px;font-size:.9rem;font-weight:600;cursor:pointer;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23e4c56a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+ background-repeat:no-repeat;background-position:right 14px center;
+}
+.script-arrow{display:grid;place-items:center;height:44px;color:var(--gold)}
+.script-arrow svg{width:18px;height:18px}
+
+/* Workbench */
+.workbench{
+ display:grid;grid-template-columns:1fr auto 1fr;gap:18px;padding:24px 28px;align-items:stretch;
+}
+.pane{
+ position:relative;
+ border:1px solid var(--line);border-radius:var(--radius);
+ background:var(--surface-input);
+ overflow:hidden;min-width:0;
+ display:flex;flex-direction:column;
+ transition:border-color .2s,box-shadow .2s;
+}
+.pane:focus-within{border-color:var(--line-strong);box-shadow:0 0 0 3px var(--edge-glow)}
+.pane-head{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ padding:14px 16px;border-bottom:1px solid var(--line);
+}
+.pane-title{
+ display:flex;align-items:center;gap:8px;
+ font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text);
+}
+.pane-title .dot{
+ width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);
+}
+.pane-title .dot.out{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.tag{color:var(--muted);font-size:.7rem;font-weight:500;letter-spacing:.04em}
+textarea{
+ width:100%;flex:1;display:block;min-height:260px;resize:vertical;
+ border:0;background:transparent;color:var(--text);padding:18px;
+ font-size:1.05rem;line-height:1.85;outline:none;
+}
+#output{
+ font-family:"Inter","Noto Sans Myanmar","Myanmar Text",sans-serif;
+ font-size:1.18rem;line-height:1.95;
+}
+textarea::placeholder{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.pane-foot{
+ display:flex;justify-content:space-between;align-items:center;gap:8px;
+ padding:10px 16px;border-top:1px solid var(--line);
+ color:var(--muted);font-size:.72rem;
+}
+
+/* Swap button between panes */
+.swap{
+ align-self:center;
+ width:44px;height:44px;border-radius:50%;
+ display:grid;place-items:center;padding:0;
+ border:1px solid var(--line-strong);
+ background:linear-gradient(135deg,var(--panel),var(--panel-2));
+ box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.swap svg{width:18px;height:18px;color:var(--gold)}
+.swap:hover{transform:rotate(180deg) translateY(1px)}
+
+/* Actions */
+.actions{
+ display:flex;align-items:center;gap:10px;padding:4px 28px 24px;flex-wrap:wrap;
+}
+.primary{
+ border:1px solid rgba(255,255,255,.3);
+ background:linear-gradient(135deg,#f6e4a3 0%,#e4c56a 55%,#b08a2c 100%);
+ color:#1a1505;font-weight:700;
+ padding:12px 20px;border-radius:12px;font-size:.92rem;
+ box-shadow:0 10px 28px var(--edge-glow),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.primary:hover{
+ background:linear-gradient(135deg,#faeeb6 0%,#efd27c 55%,#c69c38 100%);
+ box-shadow:0 12px 34px var(--edge-glow),inset 0 1px 0 rgba(255,255,255,.65);
+}
+.primary svg{width:16px;height:16px}
+.quiet{background:var(--btn)}
+.quiet svg{width:15px;height:15px;color:var(--muted)}
+.quiet:hover svg{color:var(--text)}
+.spacer{flex:1}
+
+/* Footer */
+footer{
+ text-align:center;color:var(--muted);font-size:.78rem;padding:22px 8px 0;
+ letter-spacing:.04em;
+}
+footer .divider{
+ width:40px;height:1px;background:var(--line-strong);margin:0 auto 14px;
+}
+
+/* Responsive */
+@media (max-width:860px){
+ .workbench{grid-template-columns:1fr;gap:14px;padding:20px}
+ .swap{transform:rotate(90deg);justify-self:center}
+ .swap:hover{transform:rotate(270deg)}
+ .intro{padding:22px 20px 20px;flex-direction:column;align-items:stretch;gap:16px}
+ .direction-picker{min-width:0}
+ .actions{padding:4px 20px 20px}
+ .script-bar{padding:20px 20px 0;gap:10px;grid-template-columns:1fr 24px 1fr}
+}
+@media (max-width:560px){
+ .shell{width:calc(100% - 20px);padding-top:24px}
+ header{flex-wrap:wrap}
+ .head-actions{margin-left:auto;gap:8px}
+ h1{font-size:1.5rem}
+ .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .actions .primary{grid-column:1/-1;justify-content:center}
+ .spacer{display:none}
+ textarea{min-height:200px;font-size:1rem}
+ #output{font-size:1.1rem}
+ .script-pick select{padding:10px 30px 10px 11px;font-size:.84rem;background-position:right 10px center}
+}
+@media (prefers-reduced-motion:reduce){
+ *{transition:none!important;animation:none!important}
+ body{background-attachment:scroll}
+ #ambient-particles{opacity:.3}
+}
+</style>
+</head>
+<body>
+<canvas id="ambient-particles" aria-hidden="true"></canvas>
+<div class="shell">
+
+<header>
+ <div class="brand">
+  <div class="mark" aria-hidden="true">☸</div>
+  <div class="brand-text">
+   <div class="eyebrow" data-i18n="brand">Pāli text tools</div>
+   <h1 data-i18n="appName">Pāli Converter</h1>
+  </div>
+ </div>
+ <div class="head-actions">
+  <div class="language-picker">
+   <label for="ui-language" data-i18n="languageLabel">Language</label>
+   <select id="ui-language" aria-label="Interface language">
+    <option value="en">English</option>
+    <option value="shn">တႆး</option>
+    <option value="my">မြန်မာ</option>
+   </select>
+  </div>
+  <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
+   <span data-theme-icon aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+   </span>
+   <span data-theme-label style="display:none">Light mode</span>
+  </button>
+  <button id="sfx" class="icon-btn" type="button" aria-pressed="true" title="Turn sound effects off">
+   <span data-sfx-icon aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+   </span>
+   <span data-sfx-label style="display:none">SFX On</span>
+  </button>
+ </div>
+</header>
+
+<main>
+ <section class="intro">
+  <div class="intro-text">
+   <h2 data-i18n="heading">Convert your passage</h2>
+   <p data-i18n="subtitle">Choose a direction, then convert your Pāli text.</p>
+  </div>
+  <div class="direction-picker">
+   <label for="direction" data-i18n="directionLabel">Conversion direction</label>
+   <select id="direction" aria-label="Conversion direction">
+    <option value="roman-to-shan">Roman Pāli to Shan Pāli</option>
+    <option value="roman-to-burmese">Roman Pāli to Burmese Pāli</option>
+    <option value="shan-to-roman">Shan Pāli to Roman Pāli</option>
+    <option value="shan-to-burmese">Shan Pāli to Burmese Pāli</option>
+    <option value="burmese-to-roman">Burmese Pāli to Roman Pāli</option>
+    <option value="burmese-to-shan">Burmese Pāli to Shan Pāli</option>
+   </select>
+  </div>
+ </section>
+
+ <section class="script-bar" aria-label="Choose scripts">
+  <div class="script-pick">
+   <label for="source-script" id="source-script-label">Source script</label>
+   <select id="source-script">
+    <option value="roman">Roman Pāli</option>
+    <option value="shan">Shan Pāli</option>
+    <option value="burmese">Burmese Pāli</option>
+   </select>
+  </div>
+  <div class="script-arrow" aria-hidden="true">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/></svg>
+  </div>
+  <div class="script-pick">
+   <label for="target-script" id="target-script-label">Target script</label>
+   <select id="target-script">
+    <option value="roman">Roman Pāli</option>
+    <option value="shan">Shan Pāli</option>
+    <option value="burmese">Burmese Pāli</option>
+   </select>
+  </div>
+ </section>
+
+ <section class="workbench" aria-label="Converter">
+  <div class="pane">
+   <div class="pane-head">
+    <span class="pane-title" id="input-label"><span class="dot"></span>Roman Pāli input</span>
+    <span class="tag" data-i18n="sourceText">Source text</span>
+   </div>
+   <textarea id="input" spellcheck="false" placeholder="Type or paste Roman Pāli here…" aria-label="Roman Pāli input"></textarea>
+   <div class="pane-foot"><span></span><span id="input-count">0 characters</span></div>
+  </div>
+
+  <button id="swap" class="swap" type="button" aria-label="Swap direction" title="Swap direction">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+  </button>
+
+  <div class="pane">
+   <div class="pane-head">
+    <span class="pane-title" id="output-label"><span class="dot out"></span>Shan Pāli result</span>
+    <span class="tag" data-i18n="convertedText">Converted text</span>
+   </div>
+   <textarea id="output" readonly spellcheck="false" placeholder="Your Shan Pāli result will appear here…" aria-label="Shan Pāli result"></textarea>
+   <div class="pane-foot"><span></span><span id="output-count">0 characters</span></div>
+  </div>
+ </section>
+
+ <div class="actions">
+  <button id="convert" class="primary" type="button" data-i18n="convert">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.8 4.8L18.6 8.6 13.8 10.4 12 15.2 10.2 10.4 5.4 8.6l4.8-1.8L12 2z"/></svg>
+   <span data-i18n-text="convert">Convert text</span>
+  </button>
+  <button id="paste" class="quiet" type="button" data-i18n="paste">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
+   <span data-i18n-text="paste">Paste</span>
+  </button>
+  <button id="copy" class="quiet" type="button" data-i18n="copy">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+   <span data-i18n-text="copy">Copy result</span>
+  </button>
+  <button id="sample" class="quiet" type="button" data-i18n="sample">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+   <span data-i18n-text="sample">Load example</span>
+  </button>
+  <div class="spacer"></div>
+  <button id="clear" class="quiet" type="button" data-i18n="clear">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+   <span data-i18n-text="clear">Clear all</span>
+  </button>
+ </div>
+</main>
+
+<footer>
+ <div class="divider"></div>
+ © 2026 Pali Converter · Lashio Sāmaṇera
+</footer>
+</div>
+
+<script>
+(() => {
+ const root=document.documentElement,themeButton=document.getElementById("theme-toggle"),themeMeta=document.querySelector('meta[name="theme-color"]');
+ let savedTheme="dark";
+ try{savedTheme=localStorage.getItem("pali-converter-theme")||"dark";}catch{}
+ const sunIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
+ const moonIcon=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+ const setTheme=theme=>{
+  root.dataset.theme=theme;
+  const light=theme==="light";
+  themeButton.setAttribute("aria-pressed",String(light));
+  themeButton.setAttribute("aria-label",`Switch to ${light?"dark":"light"} mode`);
+  themeButton.title=`Switch to ${light?"dark":"light"} mode`;
+  themeButton.querySelector("[data-theme-icon]").innerHTML=light?moonIcon:sunIcon;
+  if(themeMeta)themeMeta.content=light?"#f6f2e4":"#0b1f1a";
+  try{localStorage.setItem("pali-converter-theme",theme);}catch{}
+  cancelAnimationFrame(frame);lastTime=0;drawParticles(performance.now());
+ };
+ themeButton.addEventListener("click",()=>setTheme(root.dataset.theme==="light"?"dark":"light"));
+
+ const canvas=document.getElementById("ambient-particles"),ctx=canvas.getContext("2d"),reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+ if(!ctx)return;
+ let width=0,height=0,particles=[],frame=0,lastTime=0;
+ const resize=()=>{
+  cancelAnimationFrame(frame);lastTime=0;
+  const ratio=Math.min(window.devicePixelRatio||1,2);
+  width=window.innerWidth;height=window.innerHeight;
+  canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  const count=Math.max(18,Math.min(52,Math.round(width*height/30000)));
+  particles=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,r:.55+Math.random()*1.4,a:.12+Math.random()*.35,s:.003+Math.random()*.009,p:Math.random()*Math.PI*2}));
+  drawParticles(performance.now());
+ };
+ const drawParticles=now=>{
+  if(!ctx||!width||!height)return;
+  const delta=lastTime?Math.min(now-lastTime,40):16;lastTime=now;
+  ctx.clearRect(0,0,width,height);
+  const rgb=getComputedStyle(root).getPropertyValue("--particle-rgb").trim()||"239,205,119";
+  for(const dot of particles){
+   dot.y-=dot.s*delta;dot.x+=Math.sin(now*.00018+dot.p)*.035;
+   if(dot.y< -5){dot.y=height+5;dot.x=Math.random()*width;}
+   if(dot.x< -5)dot.x=width+5;else if(dot.x>width+5)dot.x=-5;
+   ctx.beginPath();ctx.fillStyle=`rgba(${rgb},${dot.a})`;ctx.shadowColor=`rgba(${rgb},${dot.a*.85})`;ctx.shadowBlur=dot.r*8;ctx.arc(dot.x,dot.y,dot.r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.shadowBlur=0;
+  if(!reduceMotion.matches&&!document.hidden)frame=requestAnimationFrame(drawParticles);
+ };
+ window.addEventListener("resize",resize,{passive:true});
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduceMotion.matches){cancelAnimationFrame(frame);frame=requestAnimationFrame(drawParticles);}});
+ reduceMotion.addEventListener?.("change",()=>{cancelAnimationFrame(frame);lastTime=0;drawParticles(performance.now());});
+ setTheme(savedTheme==="light"?"light":"dark");
+ resize();
+})();
+</script>
+
+<script>
+"use strict";
+const consonants=[["ṭh","ꩧ"],["ḍh","ꩩ"],["kh","ၶ"],["gh","ꧠ"],["ch","ꧡ"],["jh","ꧢ"],["ṅ","င"],["ñ","ၺ"],["ṭ","ꩦ"],["ḍ","ꩨ"],["ṇ","ꧣ"],["th","ထ"],["dh","ꩪ"],["ph","ၽ"],["bh","ꧤ"],["ḷ","ꩮ"],["k","ၵ"],["g","ၷ"],["c","ၸ"],["j","ꩡ"],["t","တ"],["d","ၻ"],["n","ၼ"],["p","ပ"],["b","ၿ"],["m","မ"],["y","ယ"],["r","ရ"],["l","လ"],["w","ဝ"],["v","ဝ"],["s","သ"],["h","ႁ"]];
+const independent={"aṃ":"ဢံ","iṃ":"ဢိံ","uṃ":"ဢုံ","a":"ဢ","ā":"ဢႃ","i":"ဢိ","ī":"ဢီ","u":"ဢု","ū":"ဢူ","e":"ဢေ","ē":"ဢေ","o":"ဢေႃ"};
+const signs={"a":"","ā":"ႃ","i":"ိ","ī":"ီ","u":"ု","ū":"ူ","e":"ေ","ē":"ေ","o":"ေႃ"};
+const vowelTokens=["ā","ī","ū","ē","a","i","u","e","o"];
+const references={"tena":"တေၼ","samayena":"သမယေၼ","buddho":"ၿုၻ်ꩪေႃ","bhagavā":"ꧤၷဝႃ","verañjāyaṃ":"ဝေရၺ်ၸႃယံ","viharati":"ဝိႁရတိ","naḷerupuccimandamūle":"ၼꩮေရုပုၸ်ၸိမၼ်ၻမူလေ","mahatā":"မႁတႃ","bhikkhusaṅghena":"ꧤိၵ်ၶုသံꧠေၼ","saddhiṃ":"သၻ်ꩪိံ","pañcamattēhi":"ပၺ်ၸမတ်တေႁိ","bhikkhusatehi":"ꧤိၵ်ၶုသတေႁိ"};
+const romanSample="Tena samayena buddho bhagavā verañjāyaṃ viharati naḷerupuccimandamūle mahatā bhikkhusaṅghena saddhiṃ pañcamattēhi bhikkhusatehi.";
+const shanSample="တေၼ သမယေၼ ၿုၻ်ꩪေႃ ꧤၷဝႃ ဝေရၺ်ၸႃယံ ဝိႁရတိ ၼꩮေရုပုၸ်ၸိမၼ်ၻမူလေ မႁတႃ ꧤိၵ်ၶုသံꧠေၼ သၻ်ꩪိံ ပၺ်ၸမတ်တေႁိ ꧤိၵ်ၶုသတေႁိ။";
+function normalize(s){return s.normalize("NFC").toLowerCase().replace(/[’‘]/g,"'");}
+function matchConsonant(s,i){for(const [roman,out] of consonants)if(s.startsWith(roman,i))return{roman,out};return null;}
+function readMedials(s,i){let out="",p=i;while(p<s.length){const x=s[p];if(x==="r")out+="ြ";else if(x==="y")out+="ျ";else if(x==="v"||x==="w")out+="ွ";else break;p++;}return{out,index:p};}
+function matchVowel(s,i){return vowelTokens.find(v=>s.startsWith(v,i))||null;}
+function consonantVowelSign(s,i,v){
+ const afterVowel=i+v.length,first=s[afterVowel];
+ if(first==="r"||first==="y"||first==="v"||first==="w")return signs[v];
+ const firstConsonant=matchConsonant(s,afterVowel);
+ if(!firstConsonant)return signs[v];
+ const secondConsonant=matchConsonant(s,afterVowel+firstConsonant.roman.length);
+ if(!secondConsonant)return signs[v];
+ if((v==="e"||v==="ē")&&["r","y","v","w"].includes(secondConsonant.roman))return signs[v];
+ if(v==="ā")return "ၢ";
+ if(v==="o")return "ေၢ";
+ if(v==="e"||v==="ē")return "ဵ";
+ return signs[v];
+}
+function independentVowelForm(s,i,v){
+ if(v==="e"||v==="ē")return consonantVowelSign(s,i,v)==="ဵ"?"ဢဵ":independent[v];
+ return independent[v];
+}
+function convertWord(raw,phraseStart=false){
+ const s=normalize(raw);if(references[s])return references[s];let out="",i=0;
+ while(i<s.length){
+  const independentMatch=["aṃ","iṃ","uṃ","ā","ī","ū","ē","a","i","u","e","o"].find(v=>s.startsWith(v,i));
+  const c=matchConsonant(s,i);
+  if(!c&&independentMatch){out+=independentVowelForm(s,i,independentMatch);i+=independentMatch.length;continue;}
+  if(c){
+   const after=i+c.roman.length;
+   const medials=readMedials(s,after);
+   if(medials.out){out+=c.out+medials.out;i=medials.index;const v=matchVowel(s,i);if(v){out+=consonantVowelSign(s,i,v);i+=v.length;}continue;}
+   const next=matchConsonant(s,after);
+   if(next){
+    const afterPair=after+next.roman.length,tail=readMedials(s,afterPair);
+    const isWordInitialCCV=i===0&&!tail.out&&Boolean(matchVowel(s,tail.index));
+    out+=c.out+(!isWordInitialCCV?"်":"")+next.out+tail.out;i=tail.index;const v=matchVowel(s,i);if(v){out+=consonantVowelSign(s,i,v);i+=v.length;}continue;
+   }
+   out+=c.out;i=after;const v=matchVowel(s,i);if(v){out+=consonantVowelSign(s,i,v);i+=v.length;}continue;
+  }
+  if(s.startsWith("ṃ",i)){out+="ံ";i++;continue;}
+  const ch=raw[i]??s[i];out+=ch==="."?"။":ch===","?"၊":ch;i++;
+ }
+ return out;
+}
+function convertRomanText(text){let phraseStart=true;return text.replace(/[A-Za-zāīūēṅñṭḍṇḷṃĀĪŪĒṄÑṬḌṆḶ]+|[.,!?;:။]|\r?\n/g,t=>{if(t==="."){phraseStart=true;return "။";}if(t===","){phraseStart=true;return "၊";}if(/[!?;:။\n]/.test(t)){phraseStart=true;return t;}const converted=convertWord(t,phraseStart);phraseStart=false;return converted;});}
+const burmeseConsonants=[["ss","ဿ"],["mh","မှ"],["ṭh","ဌ"],["ḍh","ဎ"],["kh","ခ"],["gh","ဃ"],["ch","ဆ"],["jh","ဈ"],["ṅ","င"],["ññ","ည"],["ñ","ဉ"],["ṭ","ဋ"],["ḍ","ဍ"],["ṇ","ဏ"],["th","ထ"],["dh","ဓ"],["ph","ဖ"],["bh","ဘ"],["ḷ","ဠ"],["k","က"],["g","ဂ"],["c","စ"],["j","ဇ"],["t","တ"],["d","ဒ"],["n","န"],["p","ပ"],["b","ဗ"],["m","မ"],["y","ယ"],["r","ရ"],["l","လ"],["v","ဝ"],["w","ဝ"],["s","သ"],["h","ဟ"]];
+const burmeseIndependent={"aṃ":"အံ","iṃ":"ဣံ","uṃ":"ဥံ","ā":"အာ","ī":"ဤ","ū":"ဦ","a":"အ","i":"ဣ","u":"ဥ","e":"ဧ","ē":"ဧ","o":"ဪ"};
+const burmeseSigns={"a":"","ā":"ာ","i":"ိ","ī":"ီ","u":"ု","ū":"ူ","e":"ေ","ē":"ေ","o":"ော"};
+const burmeseTallAaConsonants=new Set(["ခ","ဂ","င","ဒ","ဓ","ပ","ဝ"]);
+const burmeseTallAaOConsonants=new Set(["ခ","ဂ","င","ဒ","ဓ","ပ","ဝ"]);
+const burmeseReferences={"buddho":"ဗုဒ္ဓေါ","saṃghena":"သံဃေန","bhikkhusaṅghena":"ဘိက္ခုသံဃေန"};
+const burmeseVowels=["ā","ī","ū","ē","a","i","u","e","o"];
+function matchBurmeseConsonant(s,i){for(const [roman,out] of burmeseConsonants)if(s.startsWith(roman,i))return{roman,out};return null;}
+function convertRomanToBurmeseWord(raw){
+ const s=normalize(raw);if(burmeseReferences[s])return burmeseReferences[s];let out="",i=0;
+ while(i<s.length){
+  const independent=Object.keys(burmeseIndependent).sort((a,b)=>b.length-a.length).find(v=>s.startsWith(v,i));
+  const c=matchBurmeseConsonant(s,i);
+  if(!c&&independent){out+=burmeseIndependent[independent];i+=independent.length;continue;}
+  if(c){
+   const after=i+c.roman.length,medials=readMedials(s,after),next=matchBurmeseConsonant(s,medials.index);
+   out+=c.out+medials.out;
+   let vowelConsonant=c.out,vowelHasMedial=Boolean(medials.out);
+   if(next){const afterPair=medials.index+next.roman.length,tail=readMedials(s,afterPair);const isKinzi=c.roman==="ṅ"&&["k","kh","g","gh"].includes(next.roman);const isMedialHa=next.roman==="h";if(isMedialHa){out+="ှ"+tail.out;vowelConsonant=c.out;vowelHasMedial=true;}else{out+=(isKinzi?"်္":"္")+next.out+tail.out;vowelConsonant=next.out;vowelHasMedial=Boolean(tail.out);}i=tail.index;}
+   else i=medials.index;
+   const vowel=burmeseVowels.find(v=>s.startsWith(v,i));
+   if(vowel){out+=!vowelHasMedial&&burmeseTallAaConsonants.has(vowelConsonant)&&vowel==="ā"?"ါ":!vowelHasMedial&&burmeseTallAaOConsonants.has(vowelConsonant)&&vowel==="o"?"ေါ":burmeseSigns[vowel];i+=vowel.length;}
+   continue;
+  }
+  if(s.startsWith("ṃ",i)){out+="ံ";i++;continue;}
+  const ch=raw[i]??s[i];out+=ch==="."?"။":ch===","?"၊":ch;i++;
+ }
+ return out;
+}
+function convertRomanToBurmeseText(text){return text.replace(/[A-Za-zāīūēṅñṭḍṇḷṃĀĪŪĒṄÑṬḌṆḶ]+|[.,]/g,t=>t==="."?"။":t===","?"၊":convertRomanToBurmeseWord(t));}
+const burmeseReverseConsonants=burmeseConsonants.filter(([roman])=>roman!=="w").map(([roman,script])=>({roman,script})).sort((a,b)=>b.script.length-a.script.length);
+const burmeseIndependentReverse=[["အာ","ā"],["အါ","ā"],["ဣံ","iṃ"],["ဥံ","uṃ"],["အံ","aṃ"],["ဤ","ī"],["ဦ","ū"],["ဪ","o"],["ဩ","o"],["ဧ","e"],["ဨ","e"],["ဣ","i"],["ဥ","u"],["အ","a"]];
+const burmeseReverseVowels=[["ော","o"],["ေါ","o"],["ို","o"],["ါ","ā"],["ာ","ā"],["ိ","i"],["ီ","ī"],["ု","u"],["ူ","ū"],["ေ","e"]];
+function matchBurmeseScriptConsonant(s,i){for(const c of burmeseReverseConsonants)if(s.startsWith(c.script,i))return c;return null;}
+function convertBurmeseWord(raw){
+ const s=raw.normalize("NFC");let out="",i=0;
+ while(i<s.length){
+  const independent=burmeseIndependentReverse.find(([script])=>s.startsWith(script,i));
+  if(independent){out+=independent[1];i+=independent[0].length;continue;}
+  const c=matchBurmeseScriptConsonant(s,i);
+  if(c){
+   out+=c.roman;i+=c.script.length;
+   while(i<s.length){const m=s[i];if(m==="ြ"){out+="r";i++;}else if(m==="ျ"){out+="y";i++;}else if(m==="ွ"){out+="v";i++;}else if(m==="ှ"){out+="h";i++;}else break;}
+   if(s[i]==="္"||s[i]==="်"){i++;continue;}
+   const vowel=burmeseReverseVowels.find(([script])=>s.startsWith(script,i));
+   if(vowel){out+=vowel[1];i+=vowel[0].length;}else out+="a";
+   if(s.startsWith("ံ",i)){out+="ṃ";i++;}
+   continue;
+  }
+  if(s.startsWith("ံ",i)){out+="ṃ";i++;continue;}
+  const ch=s[i];
+  if(ch==="္"||ch==="်"||ch==="့"){i++;continue;}
+  if(ch==="း"){out+="ḥ";i++;continue;}
+  if(ch==="။"||ch==="၊"){out+=ch==="။"?".":",";i++;continue;}
+  const cp=ch.codePointAt(0);
+  if(cp>=0x1040&&cp<=0x1049){out+=String(cp-0x1040);i++;continue;}
+  if((cp>=0x1000&&cp<=0x109f)||(cp>=0xa9e0&&cp<=0xa9ff)||(cp>=0xaa60&&cp<=0xaa7f)){out+="?";i++;continue;}
+  out+=ch;i++;
+ }
+ return out;
+}
+function convertBurmeseText(text){
+ const roman=text.replace(/[\u1000-\u109F\uA9E0-\uA9FF]+|[၊။]/g,t=>t==="။"?".":t==="၊"?",":convertBurmeseWord(t));
+ return roman.replace(/(^|[.!?]\s+)([a-zāīūēṅñṭḍṇḷṃ])/g,(m,prefix,letter)=>prefix+letter.toUpperCase());
+}
+const shanReferences=Object.fromEntries(Object.entries(references).map(([roman,shan])=>[shan,roman]));
+const reverseConsonants=consonants.filter(([roman])=>roman!=="w").map(([roman,script])=>({roman,script})).sort((a,b)=>b.script.length-a.script.length);
+const independentReverse=[["ဢိံ","iṃ"],["ဢုံ","uṃ"],["ဢံ","aṃ"],["ဢေႃ","o"],["ဢႃ","ā"],["ဢီ","ī"],["ဢူ","ū"],["ဢဵ","e"],["ဢေ","e"],["ဢိ","i"],["ဢု","u"],["ဢ","a"]];
+const reverseVowels=[["ေၢ","o"],["ေႃ","o"],["ဵ","e"],["ႃ","ā"],["ၢ","ā"],["ိ","i"],["ီ","ī"],["ု","u"],["ူ","ū"],["ေ","e"]];
+function matchShanConsonant(s,i){for(const c of reverseConsonants)if(s.startsWith(c.script,i))return c;return null;}
+function matchShanVowel(s,i){for(const [script,roman] of reverseVowels)if(s.startsWith(script,i))return{script,roman};return null;}
+function convertShanWord(raw){
+ const s=raw.normalize("NFC");if(shanReferences[s])return shanReferences[s];let out="",i=0;
+ while(i<s.length){
+  const independent=independentReverse.find(([script])=>s.startsWith(script,i));
+  if(independent){out+=independent[1];i+=independent[0].length;continue;}
+  const c=matchShanConsonant(s,i);
+  if(c){
+   out+=c.roman;i+=c.script.length;
+   while(i<s.length){const m=s[i];if(m==="ြ"){out+="r";i++;}else if(m==="ျ"){out+="y";i++;}else if(m==="ွ"){out+="v";i++;}else break;}
+   if(s.startsWith("်",i)){i++;continue;}
+   const vowel=matchShanVowel(s,i);
+   if(vowel){out+=vowel.roman;i+=vowel.script.length;}else out+="a";
+   if(s.startsWith("ံ",i)){out+="ṃ";i++;}
+   continue;
+  }
+  if(s.startsWith("ံ",i)){out+="ṃ";i++;continue;}
+  const ch=s[i];out+=ch==="။"?".":ch==="၊"?",":ch;i++;
+ }
+ return out;
+}
+function convertShanText(text){
+ const roman=text.replace(/[\u1000-\u109F\uA980-\uA9FF\uAA60-\uAA7F]+|[၊။]/g,t=>t==="။"?".":t==="၊"?",":convertShanWord(t));
+ return roman.replace(/(^|[.!?]\s+)([a-zāīūēṅñṭḍṇḷṃ])/g,(m,prefix,letter)=>prefix+letter.toUpperCase());
+}
+function convertText(text){const [source,target]=direction.value.split("-to-");if(source==="roman"&&target==="shan")return convertRomanText(text);if(source==="roman"&&target==="burmese")return convertRomanToBurmeseText(text);if(source==="shan"&&target==="roman")return convertShanText(text);if(source==="burmese"&&target==="roman")return convertBurmeseText(text);if(source==="shan"&&target==="burmese")return convertRomanToBurmeseText(convertShanText(text));if(source==="burmese"&&target==="shan")return convertRomanText(convertBurmeseText(text));return text;}
+const input=document.getElementById("input"),output=document.getElementById("output"),direction=document.getElementById("direction");
+const inputCount=document.getElementById("input-count"),outputCount=document.getElementById("output-count"),sfxButton=document.getElementById("sfx");
+let soundEnabled=true,audioContext=null;
+function playTone(freq,duration=0.09,delay=0,volume=0.045){if(!soundEnabled)return;try{audioContext ||= new (window.AudioContext||window.webkitAudioContext)();const start=audioContext.currentTime+delay,osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type="sine";osc.frequency.setValueAtTime(freq,start);gain.gain.setValueAtTime(0.0001,start);gain.gain.exponentialRampToValueAtTime(volume,start+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);osc.connect(gain);gain.connect(audioContext.destination);osc.start(start);osc.stop(start+duration+0.01);}catch(_){}}
+function syncCounts(){inputCount.textContent=input.value.length+" "+(input.value.length===1?"character":"characters");outputCount.textContent=output.value.length+" "+(output.value.length===1?"character":"characters");}
+input.addEventListener("input",syncCounts);output.addEventListener("input",syncCounts);
+function updateDirectionLabels(){
+ const [sourceKey,targetKey]=direction.value.split("-to-"),names={roman:"Roman Pāli",shan:"Shan Pāli",burmese:"Burmese Pāli"},source=names[sourceKey],target=names[targetKey];
+ document.getElementById("input-label").innerHTML=`<span class="dot"></span>${source} input`;
+ document.getElementById("output-label").innerHTML=`<span class="dot out"></span>${target} result`;
+ input.placeholder="Type or paste "+source+" here…";output.placeholder="Your "+target+" result will appear here…";input.setAttribute("aria-label",source+" input");output.setAttribute("aria-label",target+" result");
+}
+direction.addEventListener("change",()=>{output.value="";updateDirectionLabels();syncCounts();});
+
+document.getElementById("convert").addEventListener("click",()=>{output.value=convertText(input.value);syncCounts();playTone(660,.12);playTone(880,.17,.11);});
+document.getElementById("sample").addEventListener("click",()=>{const source=direction.value.split("-to-")[0];input.value=source==="roman"?romanSample:source==="shan"?shanSample:convertRomanToBurmeseText(romanSample);output.value=convertText(input.value);syncCounts();playTone(620,.08);});
+document.getElementById("clear").addEventListener("click",()=>{input.value="";output.value="";syncCounts();playTone(520,.11);playTone(390,.14,.1);});
+document.getElementById("copy").addEventListener("click",async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);playTone(740,.08);}catch(_){output.focus();output.select();}});
+document.getElementById("paste").addEventListener("click",async()=>{try{const text=await navigator.clipboard.readText();const start=input.selectionStart??input.value.length,end=input.selectionEnd??start;input.value=input.value.slice(0,start)+text+input.value.slice(end);const caret=start+text.length;input.focus();input.setSelectionRange(caret,caret);syncCounts();playTone(620,.08);}catch(_){input.focus();}});
+document.getElementById("swap").addEventListener("click",()=>{
+ const pairs={"roman-to-shan":"shan-to-roman","shan-to-roman":"roman-to-shan","roman-to-burmese":"burmese-to-roman","burmese-to-roman":"roman-to-burmese","shan-to-burmese":"burmese-to-shan","burmese-to-shan":"shan-to-burmese"};
+ const next=pairs[direction.value];if(!next)return;
+ direction.value=next;
+ if(output.value){input.value=output.value;}
+ output.value="";updateDirectionLabels();syncCounts();
+ direction.dispatchEvent(new Event("change"));
+ playTone(540,.09);playTone(720,.1,.08);
+});
+const sfxOn=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const sfxOff=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+sfxButton.addEventListener("click",()=>{
+ soundEnabled=!soundEnabled;
+ sfxButton.querySelector("[data-sfx-icon]").innerHTML=soundEnabled?sfxOn:sfxOff;
+ sfxButton.setAttribute("aria-pressed",String(soundEnabled));
+ sfxButton.title=soundEnabled?"Turn sound effects off":"Turn sound effects on";
+ if(soundEnabled)playTone(720,.08);
+});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")document.getElementById("convert").click();});
+updateDirectionLabels();syncCounts();
+</script>
+
+<script>
+(() => {
+ const root=document.documentElement,languageSelect=document.getElementById("ui-language"),direction=document.getElementById("direction");
+ const labels={
+  en:{brand:"Pāli text tools",appName:"Pāli Converter",heading:"Convert your passage",subtitle:"Choose a direction, then convert your Pāli text.",languageLabel:"Language",directionLabel:"Conversion direction",sourceText:"Source text",convertedText:"Converted text",convert:"Convert text",paste:"Paste",copy:"Copy result",sample:"Load example",clear:"Clear all",inputSuffix:"input",outputSuffix:"result",inputPlaceholder:s=>`Type or paste ${s} here…`,outputPlaceholder:s=>`Your ${s} result will appear here…`,character:"character",characters:"characters",lightMode:"Light mode",darkMode:"Dark mode",switchToLight:"Switch to light mode",switchToDark:"Switch to dark mode",soundOn:"Sound On",soundOff:"Sound Off",turnSoundOn:"Turn sound effects on",turnSoundOff:"Turn sound effects off",inputAria:s=>`${s} input`,outputAria:s=>`${s} result`,sourceNames:{roman:"Roman Pāli",shan:"Shan Pāli",burmese:"Burmese Pāli"}},
+  shn:{brand:"ၶိူင်ႈၵမ်ႉၸွႆႈတႃႇ ပႃႇလိ",appName:"ၶိူင်ႈပိၼ်ႇ ပႃႇလိ",heading:"ပိၼ်ႇလိၵ်ႈပႃႇလိ",subtitle:"Choose a direction, then convert your Pāli text.",languageLabel:"ၽႃႇသႃႇ",directionLabel:"လိူၵ်ႈၽႃႇသႃႇ ဢၼ်ၶႂ်ႈပိၼ်ႇတီႈၼႆႈ",sourceText:"လိၵ်ႈဢၼ်တေပိၼ်ႇ",convertedText:"လိၵ်ႈဢၼ်ပိၼ်ႇယဝ်ႉ",convert:"ပိၼ်ႇလိၵ်ႈ",paste:"Paste",copy:"ၵေႃႇပီႇ",sample:"တူၺ်းတူဝ်ယၢင်ႇ",clear:"မွတ်ႇ",inputSuffix:"",outputSuffix:"",inputPlaceholder:s=>`သႂ်ႇ ${s} တီႈၼႆႈ…`,outputPlaceholder:s=>`${s} ဢၼ်ပိၼ်ႇယဝ်ႉ တေၼႄတီႈၼႆႈ…`,character:"တူဝ်",characters:"တူဝ်",lightMode:"Light mode",darkMode:"Dark mode",switchToLight:"Switch to light mode",switchToDark:"Switch to dark mode",soundOn:"ၽုၺ်ႇသဵင်",soundOff:"ဢိုတ်းသဵင်",turnSoundOn:"ၽုၺ်ႇသဵင်",turnSoundOff:"ဢိုတ်းသဵင်",inputAria:s=>`${s}`,outputAria:s=>`${s}`,sourceNames:{roman:"ပႃႇလိ ရူဝ်ႇမၢၼ်ႇ",shan:"ပႃႇလိ တႆး",burmese:"ပႃႇလိ မၢၼ်ႈ"}},
+  my:{brand:"ပါဠိစာသား ကိရိယာများ",appName:"ပါဠိစာသားပြောင်းစက်",heading:"ပါဠိစာသားကို ပြောင်းပါ",subtitle:"Choose a direction, then convert your Pāli text.",languageLabel:"ဘာသာစကား",directionLabel:"ပြောင်းလဲမည့် ဘာသာရွေးပါ",sourceText:"ပြောင်းလဲမည့် စာသား",convertedText:"ပြောင်းလဲပြီး စာသား",convert:"ပြောင်းရန်",paste:"ကူးထည့်ရန်",copy:"ကူးယူရန်",sample:"ဥပမာကြည့်ရန်",clear:"အားလုံးရှင်းရန်",inputSuffix:"",outputSuffix:"",inputPlaceholder:s=>`ဤနေရာတွင် ${s} ရိုက်ထည့်ပါ…`,outputPlaceholder:s=>`${s} ရလဒ်ကို ဤနေရာတွင် ပြပါမည်…`,character:"အက္ခရာ",characters:"အက္ခရာ",lightMode:"Light mode",darkMode:"Dark mode",switchToLight:"Switch to light mode",switchToDark:"Switch to dark mode",soundOn:"အသံဖွင့်ထားသည်",soundOff:"အသံပိတ်ထားသည်",turnSoundOn:"အသံဖွင့်ရန်",turnSoundOff:"အသံပိတ်ရန်",inputAria:s=>`${s}`,outputAria:s=>`${s}`,sourceNames:{roman:"ရိုမန် ပါဠိ",shan:"ရှမ်း ပါဠိ",burmese:"မြန်မာ ပါဠိ"}}
+ };
+ let active="en";
+ const applyLanguage=code=>{
+  active=labels[code]?code:"en";
+  const t=labels[active];
+  root.lang=active;
+  languageSelect.value=active;
+  languageSelect.setAttribute("aria-label",t.languageLabel);
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+   const key=el.dataset.i18n;if(!t[key])return;
+   const textEl=el.querySelector("[data-i18n-text]");
+   if(textEl)textEl.textContent=t[key];else el.textContent=t[key];
+  });
+  const [sourceKey,targetKey]=direction.value.split("-to-");
+  const names=t.sourceNames;
+  Array.from(direction.options).forEach(option=>{
+   const [from,to]=option.value.split("-to-");
+   option.textContent=active==="en"?`${names[from]} to ${names[to]}`:`${names[from]} → ${names[to]}`;
+  });
+  const source=names[sourceKey],target=names[targetKey],inputLabel=document.getElementById("input-label"),outputLabel=document.getElementById("output-label"),input=document.getElementById("input"),output=document.getElementById("output");
+  inputLabel.innerHTML=`<span class="dot"></span>${source} ${t.inputSuffix}`.trim();
+  outputLabel.innerHTML=`<span class="dot out"></span>${target} ${t.outputSuffix}`.trim();
+  input.placeholder=t.inputPlaceholder(source);
+  output.placeholder=t.outputPlaceholder(target);
+  input.setAttribute("aria-label",t.inputAria(source));
+  output.setAttribute("aria-label",t.outputAria(target));
+  direction.setAttribute("aria-label",t.directionLabel);
+  document.querySelector('.workbench').setAttribute("aria-label",t.heading);
+  const themeButton=document.getElementById("theme-toggle"),isLight=root.dataset.theme==="light";
+  themeButton.setAttribute("aria-label",isLight?t.switchToDark:t.switchToLight);
+  themeButton.title=isLight?t.switchToDark:t.switchToLight;
+  const sfxButton=document.getElementById("sfx"),soundOn=sfxButton.getAttribute("aria-pressed")==="true";
+  sfxButton.title=soundOn?t.turnSoundOff:t.turnSoundOn;
+  updateCounts(t);
+ };
+ const updateCounts=t=>{
+  const locale=t||labels[active],inputLength=document.getElementById("input").value.length,outputLength=document.getElementById("output").value.length;
+  document.getElementById("input-count").textContent=`${inputLength} ${inputLength===1?locale.character:locale.characters}`;
+  document.getElementById("output-count").textContent=`${outputLength} ${outputLength===1?locale.character:locale.characters}`;
+ };
+ let saved="en";
+ try{saved=localStorage.getItem("pali-converter-language")||"en";}catch{}
+ languageSelect.addEventListener("change",()=>{
+  applyLanguage(languageSelect.value);
+  try{localStorage.setItem("pali-converter-language",active);}catch{}
+ });
+ direction.addEventListener("change",()=>applyLanguage(active));
+ document.getElementById("theme-toggle").addEventListener("click",()=>setTimeout(()=>applyLanguage(active),0));
+ document.getElementById("sfx").addEventListener("click",()=>applyLanguage(active));
+ document.getElementById("input").addEventListener("input",()=>updateCounts());
+ document.getElementById("output").addEventListener("input",()=>updateCounts());
+ applyLanguage(saved);
+})();
+</script>
+
+<script>
+/* Source script / Target script pickers (new).
+   They only set the existing hidden "direction" dropdown, so every
+   conversion rule, sound, theme and language feature above works unchanged. */
+(() => {
+ const root=document.documentElement,direction=document.getElementById("direction"),languageSelect=document.getElementById("ui-language");
+ const src=document.getElementById("source-script"),tgt=document.getElementById("target-script");
+ const srcLabel=document.getElementById("source-script-label"),tgtLabel=document.getElementById("target-script-label");
+ const text={
+  en:{source:"Source script",target:"Target script",names:{roman:"Roman Pāli",shan:"Shan Pāli",burmese:"Burmese Pāli"}},
+  shn:{source:"လိၵ်ႈဢၼ်တေပိၼ်ႇ",target:"လိၵ်ႈဢၼ်ပိၼ်ႇယဝ်ႉ",names:{roman:"ပႃႇလိ ရူဝ်ႇမၢၼ်ႇ",shan:"ပႃႇလိ တႆး",burmese:"ပႃႇလိ မၢၼ်ႈ"}},
+  my:{source:"ပြောင်းလဲမည့် စာသား",target:"ပြောင်းလဲပြီး စာသား",names:{roman:"ရိုမန် ပါဠိ",shan:"ရှမ်း ပါဠိ",burmese:"မြန်မာ ပါဠိ"}}
+ };
+ const readDirection=()=>{const [s,t]=direction.value.split("-to-");src.value=s;tgt.value=t;};
+ const applyPair=changed=>{
+  let s=src.value,t=tgt.value;
+  const [oldS,oldT]=direction.value.split("-to-");
+  if(s===t){if(changed==="source")t=oldS;else s=oldT;}
+  const next=s+"-to-"+t;
+  if(direction.value!==next){direction.value=next;direction.dispatchEvent(new Event("change"));}
+  readDirection();
+ };
+ const paintLabels=()=>{
+  const t=text[root.lang]||text.en;
+  srcLabel.textContent=t.source;tgtLabel.textContent=t.target;
+  [src,tgt].forEach(sel=>Array.from(sel.options).forEach(o=>{o.textContent=t.names[o.value];}));
+ };
+ src.addEventListener("change",()=>applyPair("source"));
+ tgt.addEventListener("change",()=>applyPair("target"));
+ direction.addEventListener("change",readDirection);
+ languageSelect.addEventListener("change",paintLabels);
+ paintLabels();readDirection();
+})();
+</script>
+</body>
+</html>
